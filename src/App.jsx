@@ -109,7 +109,7 @@ function Brand() {
   return (
     <a className="brand" href="#home" aria-label="Teqto Infotech home">
       <motion.span className="brand-mark" whileHover={{ rotate: -8, scale: 1.08 }} transition={{ type: "spring", stiffness: 320, damping: 16 }}>
-        <img src="/teqto-logo.png" alt="" />
+        <img src="/dist/teqto-logo.png" alt="" />
       </motion.span>
       <span>Teqto Infotech</span>
     </a>
@@ -239,7 +239,7 @@ function Hero() {
         <motion.div className="hero-visual" aria-label="Futuristic AI technology visualization" initial={{ opacity: 0, scale: 0.92, y: 35 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ delay: 0.22, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
           <div className="orbital" />
           <div className="ai-core">
-            <img src="/teqto-logo.png" alt="Teqto Infotech" />
+            <img src="/dist/teqto-logo.png" alt="Teqto Infotech" />
           </div>
           <motion.div className="chip one" whileHover={{ y: -8, scale: 1.05 }}><Workflow size={20} />Automation</motion.div>
           <motion.div className="chip two" whileHover={{ y: -8, scale: 1.05 }}><Cpu size={20} />SaaS Apps</motion.div>
