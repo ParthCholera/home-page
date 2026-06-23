@@ -178,7 +178,7 @@ function Loader() {
         <motion.div className="loader" aria-hidden="true" initial={{ opacity: 1 }} exit={{ opacity: 0, visibility: "hidden" }} transition={{ duration: 0.55 }}>
           <motion.div className="loader-card" initial={{ y: 24, scale: 0.96, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: -18, scale: 0.98, opacity: 0 }} transition={{ duration: 0.55, ease: "easeOut" }}>
             <div className="loader-mark">
-              <img src="/teqto-logo.png" alt="" />
+              <img src="/dist/teqto-logo.png" alt="" />
             </div>
             <div className="loader-copy">
               <strong>Teqto Infotech</strong>
