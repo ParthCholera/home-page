@@ -30,7 +30,7 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
-const navItems = ["Home", "About", "Services", "Portfolio", "Case Studies", "Blog", "Hiring"];
+const navItems = ["Home", "About", "Services", "Portfolio", "Case Studies", "Blog", "Hiring", "Contact"];
 
 const stats = [
   ["150", "Projects Completed"],
@@ -109,7 +109,7 @@ function Brand() {
   return (
     <a className="brand" href="#home" aria-label="Teqto Infotech home">
       <motion.span className="brand-mark" whileHover={{ rotate: -8, scale: 1.08 }} transition={{ type: "spring", stiffness: 320, damping: 16 }}>
-        <img src="/dist/teqto-logo.png" alt="" />
+        <img src="/dist/teqto-logo.png" alt="Teqto Infotech" />
       </motion.span>
       <span>Teqto Infotech</span>
     </a>
@@ -121,6 +121,100 @@ function IconBadge({ icon: Icon }) {
     <div className="icon">
       <Icon size={23} strokeWidth={2} />
     </div>
+  );
+}
+
+const menuPanelVariants = {
+  hidden: { y: "-100%", transition: { duration: 0.55, ease: [0.76, 0, 0.24, 1] } },
+  visible: { y: "0%", transition: { duration: 0.62, ease: [0.76, 0, 0.24, 1] } }
+};
+
+const linkVariants = {
+  hidden: { opacity: 0, y: 36 },
+  visible: (i) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: 0.28 + i * 0.065, duration: 0.45, ease: [0.22, 1, 0.36, 1] }
+  })
+};
+
+const ctaVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { delay: 0.28 + navItems.length * 0.065 + 0.08, duration: 0.4, ease: [0.22, 1, 0.36, 1] }
+  }
+};
+
+function FullscreenMenu({ open, onClose }) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          className="fullscreen-menu"
+          key="fullscreen-menu"
+          variants={menuPanelVariants}
+          initial="hidden"
+          animate="visible"
+          exit="hidden"
+        >
+          <div className="fullscreen-menu-topbar">
+            <Brand />
+            <motion.button
+              className="menu-button menu-button--light"
+              onClick={onClose}
+              whileTap={{ scale: 0.93 }}
+            >
+              <span className="menu-button-label">CLOSE</span>
+              <span className="menu-burger is-open">
+                <span /><span /><span />
+              </span>
+            </motion.button>
+          </div>
+
+          <nav className="menu-nav">
+            {navItems.map((item, i) => (
+              <motion.a
+                key={item}
+                className="menu-nav-link"
+                href={`#${slugify(item)}`}
+                onClick={onClose}
+                custom={i}
+                variants={linkVariants}
+                initial="hidden"
+                animate="visible"
+                exit="hidden"
+                whileHover={{ x: 20, transition: { duration: 0.2 } }}
+              >
+                <span className="menu-nav-index">0{i + 1}</span>
+                <span>{item}</span>
+                <span className="menu-nav-arrow">&#x2192;</span>
+              </motion.a>
+            ))}
+          </nav>
+
+          <motion.div
+            className="menu-bottom"
+            variants={ctaVariants}
+            initial="hidden"
+            animate="visible"
+            exit="hidden"
+          >
+            <a className="menu-cta" href="#contact" onClick={onClose}>
+              Book Free Consultation
+            </a>
+            <div className="menu-contact-info">
+              <span>info@teqtoinfotech.com</span>
+              <span>Rajkot, Gujarat, India</span>
+            </div>
+          </motion.div>
+
+          <div className="menu-blob menu-blob--1" />
+          <div className="menu-blob menu-blob--2" />
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -136,59 +230,79 @@ function Header() {
   }, []);
 
   useEffect(() => {
-    document.body.classList.toggle("menu-open", open);
-    return () => document.body.classList.remove("menu-open");
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
   }, [open]);
 
   return (
-    <header className={`nav ${scrolled ? "scrolled" : ""} ${open ? "menu-active" : ""}`}>
-      <div className="container nav-inner">
-        <Brand />
-        <button className="menu-toggle" onClick={() => setOpen((value) => !value)} aria-label="Open navigation" aria-expanded={open}>
-          <span />
-          <span />
-          <span />
-        </button>
-        <nav className="nav-links" aria-label="Primary navigation">
-          {navItems.map((item) => (
-            <a key={item} href={`#${slugify(item)}`} onClick={() => setOpen(false)}>
-              {item}
-            </a>
-          ))}
-          <a className="btn btn-primary" href="#contact" onClick={() => setOpen(false)}>
-            Book Consultation
-          </a>
-        </nav>
-      </div>
-    </header>
+    <>
+      <header className={`nav ${scrolled ? "scrolled" : ""}`}>
+        <div className="container nav-inner">
+          <Brand />
+          <motion.button
+            className="menu-button"
+            onClick={() => setOpen((v) => !v)}
+            whileTap={{ scale: 0.93 }}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+          >
+            <span className="menu-button-label">{open ? "CLOSE" : "MENU"}</span>
+            <span className={`menu-burger${open ? " is-open" : ""}`}>
+              <span /><span /><span />
+            </span>
+          </motion.button>
+        </div>
+      </header>
+      <FullscreenMenu open={open} onClose={() => setOpen(false)} />
+    </>
   );
 }
 
+const LOADER_WORD = "Loading";
+const LOADER_WORD2 = "Wait...";
+
 function Loader() {
   const [hidden, setHidden] = useState(false);
+  const [exiting, setExiting] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setHidden(true), 550);
-    return () => window.clearTimeout(timer);
+    // Show for 3.5s then fade out over 0.7s
+    const exitTimer = window.setTimeout(() => setExiting(true), 3500);
+    const hideTimer = window.setTimeout(() => setHidden(true), 4200);
+    return () => {
+      window.clearTimeout(exitTimer);
+      window.clearTimeout(hideTimer);
+    };
   }, []);
 
+  if (hidden) return null;
+
   return (
-    <AnimatePresence>
-      {!hidden && (
-        <motion.div className="loader" aria-hidden="true" initial={{ opacity: 1 }} exit={{ opacity: 0, visibility: "hidden" }} transition={{ duration: 0.55 }}>
-          <motion.div className="loader-card" initial={{ y: 24, scale: 0.96, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: -18, scale: 0.98, opacity: 0 }} transition={{ duration: 0.55, ease: "easeOut" }}>
-            <div className="loader-mark">
-              <img src="/dist/teqto-logo.png" alt="" />
+    <div
+      className={`loader loader--flippy${exiting ? " loader--exit" : ""}`}
+      aria-label="Loading Teqto Infotech"
+    >
+      {/* Flippy 3-D letter animation */}
+      <div className="flippy-scene">
+        <div className="flippy-word">
+          {LOADER_WORD.split("").map((letter, index) => (
+            <div
+              key={index}
+              className="flippy-letter__wrap"
+              style={{ "--index": index }}
+            >
+              <div className="flippy-letter">
+                <span className="flippy-letter__panel" aria-hidden="true">{letter}</span>
+                <span className="flippy-letter__panel" aria-hidden="true">{LOADER_WORD2[index]}</span>
+                <span className="flippy-letter__panel" aria-hidden="true">{letter}</span>
+                <span className="flippy-letter__panel" aria-hidden="true">{LOADER_WORD2[index]}</span>
+                <span className="flippy-letter__panel" aria-hidden="true" />
+              </div>
             </div>
-            <div className="loader-copy">
-              <strong>Teqto Infotech</strong>
-              <span>Preparing your digital experience</span>
-            </div>
-            <div className="loader-progress"><span /></div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -218,6 +332,7 @@ function Reveal({ children, className = "", as: Component = "div", ...props }) {
     </Component>
   );
 }
+
 
 function Hero() {
   return (
